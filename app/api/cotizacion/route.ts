@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { INTERESES, validarCotizacion } from "@/lib/validacion";
-import { avisarAMaria, demasiadas, estadoHttp } from "@/lib/correo";
+import { avisarAMaria, demasiadas, enviarCorreo, estadoHttp } from "@/lib/correo";
+import { armarAcuseCotizacion } from "@/lib/acuse";
 
-// Envía la solicitud de cotización al correo de María.
+// Envía la solicitud de cotización al correo de María y un acuse a quien cotiza.
 export async function POST(req: Request) {
   let cuerpo: Record<string, unknown>;
   try {
@@ -33,5 +34,11 @@ export async function POST(req: Request) {
     ],
     c.correo,
   );
+  // Acuse para quien cotiza: solo si a María sí le llegó. Si este falla, la solicitud ya quedó enviada.
+  if (envio === "ok") {
+    const acuse = armarAcuseCotizacion(c.nombre, INTERESES[c.interes]);
+    const r2 = await enviarCorreo({ para: c.correo, asunto: acuse.asunto, html: acuse.html, texto: acuse.texto });
+    if (r2 !== "ok") console.error("[cotizacion] No se pudo enviar el acuse a quien cotiza:", r2);
+  }
   return NextResponse.json({ ok: envio === "ok", ...(envio === "ok" ? {} : { error: envio }) }, { status: estadoHttp(envio) });
 }
