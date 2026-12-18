@@ -193,3 +193,8 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Aviso al regresar de Stripe con el pago del plan verificado */
+.pago-ok { display: flex; gap: 12px; align-items: flex-start; background: var(--azul-claro); border: 1px solid var(--azul); border-radius: 16px; padding: 16px 18px; font-size: 15px; line-height: 1.5; }
+.pago-ok .palomita { flex: none; margin-top: 4px; }
+.pago-ok-titulo { margin: 0 0 4px; font-size: 18px; font-weight: 600; }

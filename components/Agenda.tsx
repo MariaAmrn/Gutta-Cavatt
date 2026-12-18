@@ -6,6 +6,7 @@ import Cal, { getCalApi } from "@calcom/embed-react";
 import { SERVICIOS_AGENDA, servicioPorId, type IdServicio, type ServicioAgenda } from "@/lib/servicios";
 import { validarCorreos } from "@/lib/validacion";
 import { EV_AGENDAR, desplazarA } from "@/lib/eventos";
+import { Palomita } from "@/components/Sello";
 
 const CAL_USUARIO = process.env.NEXT_PUBLIC_CAL_USUARIO || "";
 const CAL_ORIGEN = process.env.NEXT_PUBLIC_CAL_ORIGEN || "https://app.cal.com";
@@ -33,6 +34,8 @@ export function Agenda() {
   const [intento, setIntento] = useState(false);
   const [paso, setPaso] = useState<Paso>("datos");
   const [aviso, setAviso] = useState("");
+  // true cuando la persona regresa de Stripe con el pago de su plan verificado.
+  const [planPagado, setPlanPagado] = useState(false);
   const [reserva, setReserva] = useState<{ inicio?: string; meet?: string } | null>(null);
 
   const actual = servicioPorId(svc) ?? SERVICIOS_AGENDA[0];
@@ -71,6 +74,7 @@ export function Agenda() {
         setCorreo(v.correo);
         setCorreo2(v.correo);
         setNotas(borrador.notas || "");
+        setPlanPagado(true);
         setPaso("calendario");
         sessionStorage.removeItem(CLAVE_BORRADOR);
         window.history.replaceState(null, "", window.location.pathname + "#agenda");
@@ -197,6 +201,17 @@ export function Agenda() {
 
           {paso === "calendario" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {planPagado && (
+                <div role="status" className="pago-ok">
+                  <Palomita />
+                  <div>
+                    <p className="pago-ok-titulo">¡Pago recibido! Tu plan {actual.nombre.replace(/ \(mensual\)$/, "")} quedó activo.</p>
+                    <p style={{ margin: 0 }}>
+                      Stripe te envió el recibo a <strong>{correo.trim()}</strong>. El cobro de {actual.precio} MXN se repite cada mes. Ahora elige el día y la hora de tu primera sesión.
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="resumen">
                 <span>
                   <strong>{actual.nombre}</strong> · {totalTexto}
@@ -216,6 +231,7 @@ export function Agenda() {
           {paso === "confirmado" && (
             <div role="status" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <h3 style={{ fontSize: 28 }}>¡Listo! Tu sesión quedó agendada</h3>
+              {planPagado && <p style={{ margin: 0 }}>Tu plan {actual.nombre.replace(/ \(mensual\)$/, "")} está activo, con cobro mensual de {actual.precio} MXN.</p>}
               <p style={{ margin: 0 }}>
                 {actual.nombre}
                 {reserva?.inicio ? `, ${formatoFecha(reserva.inicio)} (hora de Ciudad de México)` : ""}.
@@ -223,7 +239,7 @@ export function Agenda() {
               <p style={{ margin: 0 }}>
                 Te enviamos la liga de Google Meet a <strong>{correo.trim()}</strong>, con opciones para reagendar o cancelar. Un día antes te llegará un correo para confirmar tu sesión.
               </p>
-              <button type="button" className="btn btn-contorno" style={{ alignSelf: "flex-start" }} onClick={() => { setPaso("datos"); setReserva(null); setIntento(false); }}>
+              <button type="button" className="btn btn-contorno" style={{ alignSelf: "flex-start" }} onClick={() => { setPaso("datos"); setReserva(null); setIntento(false); setPlanPagado(false); }}>
                 Agendar otra sesión
               </button>
             </div>

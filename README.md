@@ -10,7 +10,7 @@ Sitio de la firma de asesoría de María Arriaga Moreno, programado a partir del
   1. Eliges la asesoría.
   2. Escribes nombre y correo **dos veces**. El sitio valida que los correos coincidan (sin distinguir mayúsculas) y no deja pegar en la confirmación.
   3. Sesiones personales: se abre el calendario de Cal.com con tus datos ya llenos. Ahí eliges día y hora y pagas al reservar (Stripe conectado a Cal.com).
-  4. Advisory y Growth: primero pasas a una liga de pago de Stripe con **cobro mensual recurrente**. Al volver, el servidor revisa con Stripe que el pago esté completo y que sea del plan correcto, y después se abre el calendario para agendar la primera sesión.
+  4. Advisory y Growth: primero pasas a una liga de pago de Stripe con **cobro mensual recurrente**. Al volver, el servidor revisa con Stripe que el pago esté completo y que sea del plan correcto, y después el sitio muestra «¡Pago recibido! Tu plan … quedó activo» y abre el calendario para agendar la primera sesión. Stripe manda el recibo por correo (activar en Stripe: Configuración → Correos electrónicos a clientes → Pagos exitosos).
 - **Cancelar en planes mensuales** (`/cancelar`, `app/api/cancelar/route.ts`): dos botones, «Cancelar solo esta sesión» y «Cancelar mi plan completo», y siempre el cuadro del motivo, que es obligatorio y le llega a María por correo. Solo redirige a ligas de cancelación de Cal.com.
 - **Recordatorio un día antes** (`/api/recordatorios`, cada hora con GitHub Actions): lo manda el sitio, con confirmar en un clic, reagendar y cancelar (dos botones en los planes).
 - **Confirmación en un clic** (`/confirmar`): botón del recordatorio; confirma la sesión y avisa a María por correo.
