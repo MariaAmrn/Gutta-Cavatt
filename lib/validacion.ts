@@ -1,0 +1,76 @@
+// Reglas de validación compartidas por el navegador y el servidor.
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function normalizarCorreo(correo: string): string {
+  return correo.trim().toLowerCase();
+}
+
+export function correoValido(correo: string): boolean {
+  return EMAIL_RE.test(correo.trim());
+}
+
+/** La agenda pide el correo dos veces: deben ser válidos y coincidir. */
+export function validarCorreos(correo: string, confirmacion: string): "vacio" | "invalido" | "no-coinciden" | null {
+  if (!correo.trim()) return "vacio";
+  if (!correoValido(correo)) return "invalido";
+  if (normalizarCorreo(correo) !== normalizarCorreo(confirmacion)) return "no-coinciden";
+  return null;
+}
+
+export const INTERESES = {
+  frac: "Fractional Management",
+  sp: "Consultoría Strategic Partner",
+  cap: "Capacitación corporativa",
+} as const;
+export type Interes = keyof typeof INTERESES;
+
+export const TAMANOS = ["1 a 10 personas", "11 a 50 personas", "51 a 200 personas", "Más de 200 personas"] as const;
+
+export type Cotizacion = {
+  interes: Interes;
+  nombre: string;
+  empresa: string;
+  puesto: string;
+  tamano: string;
+  correo: string;
+  telefono: string;
+  mensaje: string;
+};
+
+const LIMITES: Record<keyof Omit<Cotizacion, "interes">, number> = {
+  nombre: 120,
+  empresa: 160,
+  puesto: 120,
+  tamano: 40,
+  correo: 200,
+  telefono: 40,
+  mensaje: 4000,
+};
+
+/** Limpia y valida una solicitud de cotización. Devuelve los datos limpios o la lista de errores. */
+export function validarCotizacion(entrada: unknown): { ok: true; datos: Cotizacion } | { ok: false; errores: string[] } {
+  const e = (entrada && typeof entrada === "object" ? entrada : {}) as Record<string, unknown>;
+  const txt = (k: keyof typeof LIMITES) => (typeof e[k] === "string" ? (e[k] as string).trim().slice(0, LIMITES[k]) : "");
+  const interes = typeof e.interes === "string" && e.interes in INTERESES ? (e.interes as Interes) : null;
+  const datos = {
+    interes: interes ?? "frac",
+    nombre: txt("nombre"),
+    empresa: txt("empresa"),
+    puesto: txt("puesto"),
+    tamano: (TAMANOS as readonly string[]).includes(txt("tamano")) ? txt("tamano") : "",
+    correo: txt("correo"),
+    telefono: txt("telefono"),
+    mensaje: txt("mensaje"),
+  };
+  const errores: string[] = [];
+  if (!interes) errores.push("interes");
+  if (!datos.nombre) errores.push("nombre");
+  if (!datos.empresa) errores.push("empresa");
+  if (!correoValido(datos.correo)) errores.push("correo");
+  return errores.length ? { ok: false, errores } : { ok: true, datos };
+}
+
+export function escaparHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
