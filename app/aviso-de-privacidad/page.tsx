@@ -3,22 +3,18 @@ import { Encabezado, Pie } from "@/components/Marco";
 
 export const metadata: Metadata = { title: "Aviso de privacidad · Gutta Cavat" };
 
-// BORRADOR: María (o su asesor legal) debe revisarlo y completar lo marcado como pendiente antes de publicar.
-function Pendiente({ children }: { children: React.ReactNode }) {
-  return <span className="pendiente">{children}</span>;
-}
-
+// Datos del responsable confirmados por María. Conviene que lo revise un abogado antes de publicar.
 export default function AvisoPrivacidad() {
   return (
     <>
       <Encabezado base="/" />
       <main className="legal">
         <h1>Aviso de privacidad</h1>
-        <p className="muted">Última actualización: <Pendiente>[fecha de publicación]</Pendiente></p>
+        <p className="muted">Última actualización: 18 de diciembre de 2026</p>
 
         <h2>Quién es responsable de tus datos</h2>
         <p>
-          María Arriaga Moreno, quien ofrece sus servicios con el nombre comercial Gutta Cavat, con domicilio en <Pendiente>[domicilio para oír y recibir notificaciones]</Pendiente>,
+          María Arriaga Moreno, quien ofrece sus servicios con el nombre comercial Gutta Cavat, con domicilio en Carretera México Toluca 5095, Cuajimalpa, Ciudad de México, C.P. 05320,
           es responsable del uso y protección de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.
         </p>
 
@@ -50,7 +46,7 @@ export default function AvisoPrivacidad() {
 
         <h2>Tus derechos (ARCO)</h2>
         <p>
-          Puedes pedir acceder, rectificar, cancelar u oponerte al uso de tus datos, o revocar tu consentimiento, escribiendo a <Pendiente>[correo para privacidad]</Pendiente>.
+          Puedes pedir acceder, rectificar, cancelar u oponerte al uso de tus datos, o revocar tu consentimiento, escribiendo a <a href="mailto:maria.amrn2@gmail.com">maria.amrn2@gmail.com</a>.
           Indica tu nombre, el derecho que quieres ejercer y un medio para responderte. Respondemos en los plazos que marca la ley.
         </p>
 

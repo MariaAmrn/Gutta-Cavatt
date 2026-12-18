@@ -233,7 +233,7 @@ export function Asesorias() {
       {cotizar !== null && <FormCotizacion interes={cotizar} alCerrar={() => setCotizar(null)} />}
 
       <p style={{ margin: 0, fontSize: 13 }} className="muted">
-        Precios en MXN. Emito factura a empresas. Imágenes de referencia generadas con IA.
+        Precios en MXN con IVA incluido. Emito factura a empresas. Imágenes de referencia generadas con IA.
       </p>
     </section>
   );

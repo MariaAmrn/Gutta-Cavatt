@@ -112,7 +112,7 @@ export function Agenda() {
           <p>Elige la asesoría, el día y la hora. Pagas en línea y te llega la liga de la videollamada a tu correo.</p>
           <Image src="/img/maria.jpg" alt="María Arriaga Moreno" width={320} height={320} sizes="320px" />
           <p className="muted" style={{ fontSize: 13 }}>
-            Pago electrónico. Cambio o cancelación sin costo con 24 horas de anticipación. <a href="/terminos">Condiciones</a>
+            Pago electrónico. Reembolso total si cancelas a más tardar 24 horas después de reservar; después, la mitad. <a href="/terminos">Condiciones</a>
           </p>
         </div>
 
@@ -221,7 +221,7 @@ export function Agenda() {
                 {reserva?.inicio ? `, ${formatoFecha(reserva.inicio)} (hora de Ciudad de México)` : ""}.
               </p>
               <p style={{ margin: 0 }}>
-                Te enviamos la liga de Google Meet a <strong>{correo.trim()}</strong>, con un recordatorio un día antes.
+                Te enviamos la liga de Google Meet a <strong>{correo.trim()}</strong>, con opciones para reagendar o cancelar. Un día antes te llegará un correo para confirmar tu sesión.
               </p>
               <button type="button" className="btn btn-contorno" style={{ alignSelf: "flex-start" }} onClick={() => { setPaso("datos"); setReserva(null); setIntento(false); }}>
                 Agendar otra sesión

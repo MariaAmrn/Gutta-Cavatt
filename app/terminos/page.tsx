@@ -3,10 +3,6 @@ import { Encabezado, Pie } from "@/components/Marco";
 
 export const metadata: Metadata = { title: "Condiciones de servicio y cancelación · Gutta Cavat" };
 
-function Pendiente({ children }: { children: React.ReactNode }) {
-  return <span className="pendiente">{children}</span>;
-}
-
 export default function Terminos() {
   return (
     <>
@@ -16,8 +12,8 @@ export default function Terminos() {
 
         <h2>Sesiones</h2>
         <p>
-          Todas las asesorías son por videollamada. Al reservar recibes un correo de confirmación con la liga de Google Meet y un recordatorio un día antes.
-          Precios en pesos mexicanos (MXN).
+          Todas las asesorías son por videollamada. Las sesiones personales duran 60 minutos (Platiquemos, 30 minutos) y cada sesión de los planes
+          Advisory y Growth dura 1 hora. Precios en pesos mexicanos (MXN) con IVA incluido.
         </p>
 
         <h2>Pago</h2>
@@ -27,10 +23,16 @@ export default function Terminos() {
         </p>
         <p>Emito factura a empresas.</p>
 
-        <h2>Cambios y cancelaciones</h2>
+        <h2>Confirmación y recordatorio</h2>
         <p>
-          Puedes cambiar o cancelar tu sesión sin costo con al menos 24 horas de anticipación, desde la liga de tu correo de confirmación.{" "}
-          <Pendiente>[Qué pasa si se cancela con menos de 24 horas y cómo se cancela un plan mensual]</Pendiente>
+          Al reservar recibes un correo de confirmación con la liga de Google Meet y las opciones para <strong>reagendar</strong> o <strong>cancelar</strong>.
+          Un día antes de tu sesión te llega otro correo para confirmarla, también con las opciones para reagendar o cancelar. Reagendar te lleva al
+          calendario para elegir un nuevo horario.
+        </p>
+
+        <h2>Cancelaciones y reembolsos</h2>
+        <p>
+          Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.
         </p>
 
         <h2>Alcance</h2>

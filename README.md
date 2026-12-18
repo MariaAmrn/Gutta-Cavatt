@@ -12,9 +12,9 @@ Sitio de la firma de asesoría de María Arriaga Moreno, programado a partir del
   3. Sesiones personales: se abre el calendario de Cal.com con tus datos ya llenos. Ahí eliges día y hora y pagas al reservar (Stripe conectado a Cal.com).
   4. Advisory y Growth: primero pasas a una liga de pago de Stripe con **cobro mensual recurrente**. Al volver, el servidor revisa con Stripe que el pago esté completo y que sea del plan correcto, y después se abre el calendario para agendar la primera sesión.
 - **Cotización** (Fractional Management, Strategic Partner y Capacitación): pide nombre, empresa, puesto, tamaño, correo, teléfono y qué quiere resolver. «¿Qué te interesa?» llega ya seleccionado según el botón que se usó. La solicitud se envía al correo de María con Resend (`app/api/cotizacion/route.ts`), con validación, campo trampa contra bots y límite de envíos.
-- **Avisos**: `/aviso-de-privacidad` y `/terminos` (cancelación con 24 h, Platiquemos no es terapia, Educación financiera no recomienda valores, factura a empresas).
+- **Avisos**: `/aviso-de-privacidad` (con el domicilio y el correo de privacidad que dio María) y `/terminos` (confirmación y recordatorio con opciones de reagendar y cancelar, reembolsos, Platiquemos no es terapia, Educación financiera no recomienda valores, precios con IVA incluido, factura a empresas).
 - **Ícono del sitio**: el sello compacto G|C (`app/icon.svg`). El sello circular para documentos y facturas está en `components/Sello.tsx` (`SelloCircular`).
-- El sitio dice solo «pago electrónico». No muestra el teléfono ni el correo personal de María: su correo vive solo en una variable del servidor.
+- El sitio dice solo «pago electrónico». No muestra el teléfono de María. Su correo aparece **solo** en el aviso de privacidad, como contacto para derechos ARCO, porque ella así lo decidió; en el resto del sitio no aparece, y el destino de las cotizaciones vive en una variable del servidor.
 
 ## Desarrollo
 
@@ -39,34 +39,46 @@ npm run build
    | Educación financiera | `educacion-financiera` | 60 min | $799 MXN |
    | Liderazgo y People Management | `liderazgo-people-management` | 60 min | $999 MXN |
    | Sesión individual de KAM | `sesion-kam` | 60 min | $799 MXN |
-   | Advisory (mensual) | `advisory` | pendiente de María | Sin pago (se cobra con Stripe, abajo) |
-   | Growth (mensual) | `growth` | pendiente de María | Sin pago (se cobra con Stripe, abajo) |
+   | Advisory (mensual) | `advisory` | 60 min | Sin pago (se cobra con Stripe, abajo) |
+   | Growth (mensual) | `growth` | 60 min | Sin pago (se cobra con Stripe, abajo) |
+
+   Los precios ya incluyen IVA: capturarlos tal cual, sin agregar impuestos.
 
    Los slugs están en `lib/servicios.ts` por si María prefiere otros.
 4. En cada evento, en **Advanced → Booking questions**, marcar el correo como no editable cuando ya viene lleno (opción «disable input if prefilled»), para que no se pueda cambiar el correo que ya se validó.
-5. **Workflows**: correo de recordatorio **24 horas antes** a quien reserva (la confirmación con la liga de Meet la manda Cal.com solo).
-6. Escribir en la descripción de cada evento que el cambio o la cancelación sin costo es con 24 h de anticipación.
-7. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
+5. **Correo de confirmación**: Cal.com lo manda solo al reservar, con la liga de Google Meet y las ligas para **cancelar** y **reagendar**. Reagendar lleva al calendario de Cal.com para elegir otro horario.
+6. **Workflows → recordatorio un día antes**: crear un workflow para los 6 eventos, «Antes de que empiece el evento», **24 horas**, correo a quien reservó. Texto sugerido (las variables entre llaves las llena Cal.com):
+
+   > Hola {ATTENDEE_NAME}: te recuerdo tu sesión «{EVENT_NAME}» mañana, {EVENT_DATE} a las {EVENT_TIME} (hora de Ciudad de México). Por favor confírmala respondiendo este correo. Liga de la videollamada: {MEETING_URL}. ¿Necesitas cambiarla? Reagendar: {RESCHEDULE_URL} · Cancelar: {CANCEL_URL}. Si cancelas a más tardar 24 horas después de haber reservado se devuelve el total; pasado ese tiempo, la mitad.
+
+   Revisar en Cal.com que los nombres de las variables sean los que ofrece el editor de workflows.
+7. Poner en la descripción de cada evento la leyenda de reembolsos: «Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.»
+8. **Reembolsos**: Cal.com no calcula reembolsos parciales. Cuando alguien cancele, María hace el reembolso desde el panel de Stripe (Pagos → el cobro → Reembolsar): el total si canceló dentro de las 24 h siguientes a reservar, o la mitad si fue después.
+9. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
 
 ### 2. Stripe: planes mensuales (cuenta de María)
 La app de Stripe de Cal.com cobra **una vez por reserva**. Por eso el cobro mensual de Advisory y Growth se hace con una suscripción de Stripe:
-1. Crear dos productos con precio **recurrente mensual** en MXN: Advisory $8,000 y Growth $15,000 (antes, confirmar lo del IVA, abajo).
+1. Crear dos productos con precio **recurrente mensual** en MXN, con IVA incluido: Advisory $8,000 y Growth $15,000 (en Stripe, comportamiento de impuestos «incluido», sin cobrar impuesto adicional).
 2. Crear una **Payment Link** para cada uno. En «Después del pago», redirigir a:
-   - Advisory: `https://<dominio>/?plan=adv&session_id={CHECKOUT_SESSION_ID}#agenda`
-   - Growth: `https://<dominio>/?plan=grow&session_id={CHECKOUT_SESSION_ID}#agenda`
+   - Advisory: `https://guttacavat.mx/?plan=adv&session_id={CHECKOUT_SESSION_ID}#agenda`
+   - Growth: `https://guttacavat.mx/?plan=grow&session_id={CHECKOUT_SESSION_ID}#agenda`
 3. Poner las ligas en `NEXT_PUBLIC_STRIPE_LIGA_*`, los IDs de precio en `STRIPE_PRECIO_*` y una **clave restringida** con permiso solo de lectura de Checkout Sessions en `STRIPE_SECRET_KEY`.
 4. Activar el portal de clientes de Stripe para que puedan cancelar su plan.
 
 ### 3. Resend: correo de cotizaciones
-Crear una cuenta en resend.com, generar una API key y llenar `RESEND_API_KEY` y `COTIZACION_CORREO_DESTINO`. Mientras no haya dominio propio, el remitente de prueba `onboarding@resend.dev` solo entrega al correo con el que se abrió la cuenta de Resend, así que conviene abrirla con el correo de María. Con dominio propio, verificarlo en Resend y cambiar el remitente.
+Crear una cuenta en resend.com, generar una API key y llenar `RESEND_API_KEY` y `COTIZACION_CORREO_DESTINO`. Para enviar desde el dominio, agregar `guttacavat.mx` en Resend y copiar los registros DNS que indique en Vercel (Domains → guttacavat.mx → DNS Records); luego usar un remitente como `Gutta Cavat <cotizaciones@guttacavat.mx>`. Mientras no esté verificado, el remitente de prueba `onboarding@resend.dev` solo entrega al correo con el que se abrió la cuenta de Resend.
 
 ### 4. Vercel
-Importar el repositorio en Vercel, capturar las variables de `.env.example` y publicar. Prueba completa recomendada: una reserva de **Platiquemos ($49)** de principio a fin (pago, correo con Meet y recordatorio) y un envío del formulario de cotización.
+El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel de María. Importar el repositorio en Vercel, en el proyecto agregar el dominio `guttacavat.mx` (Settings → Domains), capturar las variables de `.env.example` y publicar. Prueba completa recomendada: una reserva de **Platiquemos ($49)** de principio a fin (pago, correo con Meet y recordatorio) y un envío del formulario de cotización.
 
-## Pendiente de María (no se hizo nada sin su sí)
-- **Dominio** `guttacavat.mx` (49.99 USD al año): **no se ha comprado**. Mientras tanto el sitio funciona con la dirección de Vercel.
-- **IVA**: ¿los precios lo incluyen? Hoy el sitio muestra los precios sin decir nada de IVA.
-- **Duración** de las sesiones de Advisory y Growth.
-- **Aviso de privacidad**: completar domicilio, correo para derechos ARCO y fecha (marcados en amarillo en `/aviso-de-privacidad`) y que lo revise un abogado.
-- **Condiciones**: decidir qué pasa si se cancela con menos de 24 h y cómo se cancela un plan mensual (marcado en `/terminos`).
+## Decisiones de María (18 de diciembre de 2026)
+- Los precios **incluyen IVA**.
+- Cada sesión de **Advisory y Growth dura 1 hora**.
+- Aviso de privacidad: correo de contacto y domicilio confirmados.
+- Confirmación y recordatorio un día antes con opciones de **cancelar y reagendar**. Reembolso total si se cancela a más tardar 24 h después de reservar; después, la mitad.
+- El dominio **guttacavat.mx ya está comprado** en Vercel. No comprar nada.
+
+## Pendiente
+- Cómo se cancela un plan mensual (Advisory o Growth) y si aplica la misma regla de reembolso. Mientras tanto, el portal de clientes de Stripe permite cancelarlo.
+- Que un abogado revise el aviso de privacidad y las condiciones.
 - Revisar la marca Gutta Cavat en el IMPI.
