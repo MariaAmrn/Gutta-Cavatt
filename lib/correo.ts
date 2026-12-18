@@ -45,3 +45,28 @@ export function demasiadas(req: Request): boolean {
 export function estadoHttp(r: ResultadoEnvio): number {
   return r === "ok" ? 200 : r === "sin-configurar" ? 503 : 502;
 }
+
+/** Envía un correo a un cliente (recordatorios). Con `idempotencia`, Resend no repite el mismo envío en 24 h. */
+export async function enviarCorreo(o: { para: string; asunto: string; html: string; texto: string; idempotencia?: string }): Promise<ResultadoEnvio> {
+  const clave = process.env.RESEND_API_KEY;
+  const de = process.env.RECORDATORIO_CORREO_REMITENTE || process.env.COTIZACION_CORREO_REMITENTE;
+  const responderA = process.env.RECORDATORIO_RESPONDER_A || process.env.COTIZACION_CORREO_DESTINO;
+  if (!clave || !de) {
+    console.error("[correo] Falta RESEND_API_KEY o el remitente");
+    return "sin-configurar";
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${clave}`,
+      "Content-Type": "application/json",
+      ...(o.idempotencia ? { "Idempotency-Key": o.idempotencia } : {}),
+    },
+    body: JSON.stringify({ from: de, to: [o.para], ...(responderA ? { reply_to: responderA } : {}), subject: o.asunto, html: o.html, text: o.texto }),
+  });
+  if (!res.ok) {
+    console.error("[correo] Resend respondió", res.status, await res.text().catch(() => ""));
+    return "error";
+  }
+  return "ok";
+}

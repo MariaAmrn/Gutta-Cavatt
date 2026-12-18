@@ -12,7 +12,8 @@ Sitio de la firma de asesoría de María Arriaga Moreno, programado a partir del
   3. Sesiones personales: se abre el calendario de Cal.com con tus datos ya llenos. Ahí eliges día y hora y pagas al reservar (Stripe conectado a Cal.com).
   4. Advisory y Growth: primero pasas a una liga de pago de Stripe con **cobro mensual recurrente**. Al volver, el servidor revisa con Stripe que el pago esté completo y que sea del plan correcto, y después se abre el calendario para agendar la primera sesión.
 - **Cancelar en planes mensuales** (`/cancelar`, `app/api/cancelar/route.ts`): dos botones, «Cancelar solo esta sesión» y «Cancelar mi plan completo», y siempre el cuadro del motivo, que es obligatorio y le llega a María por correo. Solo redirige a ligas de cancelación de Cal.com.
-- **Confirmación en un clic** (`/confirmar`): botón del recordatorio de un día antes; confirma la sesión y avisa a María por correo.
+- **Recordatorio un día antes** (`/api/recordatorios`, cada hora con GitHub Actions): lo manda el sitio, con confirmar en un clic, reagendar y cancelar (dos botones en los planes).
+- **Confirmación en un clic** (`/confirmar`): botón del recordatorio; confirma la sesión y avisa a María por correo.
 - **Cotización** (Fractional Management, Strategic Partner y Capacitación): pide nombre, empresa, puesto, tamaño, correo, teléfono y qué quiere resolver. «¿Qué te interesa?» llega ya seleccionado según el botón que se usó. La solicitud se envía al correo de María con Resend (`app/api/cotizacion/route.ts`), con validación, campo trampa contra bots y límite de envíos.
 - **Avisos**: `/aviso-de-privacidad` (con el domicilio y el correo de privacidad que dio María) y `/terminos` (confirmación y recordatorio con opciones de reagendar y cancelar, reembolsos, Platiquemos no es terapia, Educación financiera no recomienda valores, precios con IVA incluido, factura a empresas).
 - **Ícono del sitio**: el sello compacto G|C (`app/icon.svg`). El sello circular para documentos y facturas está en `components/Sello.tsx` (`SelloCircular`).
@@ -48,25 +49,27 @@ npm run build
 
    Los slugs están en `lib/servicios.ts` por si María prefiere otros.
 4. En cada evento, en **Advanced → Booking questions**, marcar el correo como no editable cuando ya viene lleno (opción «disable input if prefilled»), para que no se pueda cambiar el correo que ya se validó.
-5. **Correo de confirmación**: Cal.com lo manda solo al reservar, con la liga de Google Meet y las ligas para **cancelar** y **reagendar**. Reagendar lleva al calendario de Cal.com para elegir otro horario.
-6. **Workflows → recordatorio un día antes**: crear un workflow para los 6 eventos, «Antes de que empiece el evento», **24 horas**, correo a quien reservó. Texto sugerido (las variables entre llaves las llena Cal.com):
+5. **Correo de confirmación**: Cal.com lo manda solo al reservar (gratis), con la liga de Google Meet y las ligas para **cancelar** y **reagendar**. Reagendar lleva al calendario de Cal.com para elegir otro horario.
+6. **Recordatorio un día antes: lo manda el sitio, no Cal.com.** Los flujos de Cal.com con texto propio son de pago, así que **no se crea ningún flujo en Cal.com**. El sitio (`app/api/recordatorios/route.ts`, armado en `lib/recordatorio.ts`) revisa cada hora en Cal.com las reservas de los 6 eventos de Gutta Cavat que empiezan en 20 a 25 horas y manda a cada persona un correo con:
+   - **Confirmar mi sesión** en un clic (`/confirmar`): la página confirma sola y le manda a María un correo «Sesión confirmada» con quién, qué sesión y cuándo; antes comprueba con Cal.com que la reserva existe, no está cancelada y no ya pasó. La confirmación la hace la página con JavaScript, no la liga sola, para que los revisores automáticos de ligas de algunos correos no confirmen por la persona.
+   - La liga de Google Meet, **Reagendar** y **Cancelar** (liga de Cal.com).
+   - En **Advisory y Growth**, en lugar de «Cancelar», dos botones: **«Cancelar solo esta sesión»** y **«Cancelar mi plan completo»**, hacia `/cancelar`.
+   - La leyenda de reembolsos.
 
-   > Hola {ATTENDEE_NAME}: te recuerdo tu sesión «{EVENT_NAME}» mañana, {EVENT_DATE} a las {EVENT_TIME} (hora de Ciudad de México). **Confirmar mi sesión** (un clic): `https://guttacavat.mx/confirmar?correo={ATTENDEE_EMAIL}&sesion={CANCEL_URL}`. Liga de la videollamada: {MEETING_URL}. ¿Necesitas cambiarla? Reagendar: {RESCHEDULE_URL} · Cancelar: {CANCEL_URL}. Si cancelas a más tardar 24 horas después de haber reservado se devuelve el total; pasado ese tiempo, la mitad.
+   Nunca sale dos veces: cada recordatorio lleva una clave de idempotencia por reserva y Resend no repite ese envío. Asesoría FATED y cualquier otro evento que no sea de Gutta Cavat se ignoran. Las reservas hechas con menos de 20 horas de anticipación no reciben recordatorio (ya tienen su confirmación reciente).
 
-   **Confirmación en un clic** (`/confirmar`, `app/api/confirmar/route.ts`): al abrir la liga, la página confirma sola y le manda a María un correo «Sesión confirmada» con quién, qué sesión y cuándo. Con `CAL_API_KEY` (Cal.com → Settings → Developer → API keys) primero comprueba con Cal.com que la reserva existe, no está cancelada y no ya pasó; sin la clave, avisa igual pero sin comprobar. La confirmación la hace la página con JavaScript, no la liga sola, para que los revisores automáticos de ligas de algunos correos no confirmen por la persona. `sesion=` debe ir al final de la liga.
-
-   Revisar en Cal.com que los nombres de las variables sean los que ofrece el editor de workflows.
+   Para que funcione:
+   1. Cal.com → **Settings → Developer → API keys**: crear una clave y ponerla en Vercel como `CAL_API_KEY`.
+   2. Inventar una contraseña larga al azar (32+ caracteres) y ponerla en Vercel como `RECORDATORIOS_SECRETO`.
+   3. GitHub → el repositorio → **Settings → Secrets and variables → Actions**: secreto `RECORDATORIOS_SECRETO` (el mismo valor) y variable `SITIO_URL` = `https://guttacavat.mx`. La tarea `.github/workflows/recordatorios.yml` corre cada hora (se usa GitHub Actions porque el plan gratuito de Vercel solo permite tareas una vez al día). También se puede correr a mano en la pestaña **Actions → Recordatorios de sesiones → Run workflow**.
+   4. El dominio debe estar verificado en Resend (ver Resend, abajo), porque los recordatorios van a los clientes. Remitente en `RECORDATORIO_CORREO_REMITENTE` y, si se quiere, a dónde llegan las respuestas en `RECORDATORIO_RESPONDER_A`.
+   5. Prueba sin mandar nada: `curl -H "Authorization: Bearer <RECORDATORIOS_SECRETO>" "https://guttacavat.mx/api/recordatorios?simular=1"` devuelve a quién se le mandaría.
 7. Poner en la descripción de cada evento la leyenda de reembolsos: «Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.»
 8. **Reembolsos**: Cal.com no calcula reembolsos parciales. Cuando alguien cancele, María hace el reembolso desde el panel de Stripe (Pagos → el cobro → Reembolsar): el total si canceló dentro de las 24 h siguientes a reservar, o la mitad si fue después.
-   - **Planes mensuales (Advisory y Growth)**: misma regla de reembolso, pero con **dos botones**: «Cancelar solo esta sesión» y «Cancelar mi plan completo». Los dos llevan a la página del sitio `/cancelar`, que siempre pide el **motivo de cancelación** y se lo manda a María por correo:
+   - **Planes mensuales (Advisory y Growth)**: misma regla de reembolso, con **dos botones**: «Cancelar solo esta sesión» y «Cancelar mi plan completo». Los dos llevan a la página del sitio `/cancelar`, que siempre pide el **motivo de cancelación** y se lo manda a María por correo:
      - *Solo esta sesión*: después de enviar el motivo, el sitio lleva a la liga de cancelar de Cal.com, que cancela esa sesión y libera el horario. El plan sigue activo.
      - *Plan completo*: María recibe la solicitud con el motivo, cancela la suscripción en Stripe (Clientes → el cliente → Suscripción → Cancelar), cancela en Cal.com las sesiones futuras y reembolsa el último cobro: total si fue a más tardar 24 h después de pagarlo; si no, la mitad.
-   - Como el correo de confirmación que Cal.com manda solo no admite botones propios, para `advisory` y `growth` hay que hacer los correos con **Workflows** (uno «Cuando se reserva el evento» y el recordatorio de 24 h antes). En ambos, en lugar de la liga «Cancelar» sola, poner los dos botones:
-     - Cancelar solo esta sesión: `https://guttacavat.mx/cancelar?plan=adv&correo={ATTENDEE_EMAIL}&sesion={CANCEL_URL}` (`sesion=` siempre al final)
-     - Cancelar mi plan completo: la misma liga (la página muestra los dos botones y el cuadro del motivo; el nombre se escribe ahí).
-     - Reagendar: `{RESCHEDULE_URL}`
-     
-     En Growth, cambiar `plan=adv` por `plan=grow`. Cal.com pega su liga de cancelar tal cual; la página reconstruye sus parámetros, por eso `sesion=` debe ir al final. Desactivar en esos dos eventos el correo de confirmación estándar para que no lleguen dos.
+   - Los dos botones van en el recordatorio. El correo de confirmación al reservar es el estándar de Cal.com, con una sola liga «Cancelar» (la de Cal.com, que también pide motivo).
 9. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
 
 ### 2. Stripe: planes mensuales (cuenta de María)

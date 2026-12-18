@@ -1,0 +1,25 @@
+name: Recordatorios de sesiones
+
+# Cada hora pide al sitio que mande los recordatorios de un día antes.
+# Configurar en GitHub → Settings → Secrets and variables → Actions:
+#   - Secret  RECORDATORIOS_SECRETO  (el mismo valor que en Vercel)
+#   - Variable SITIO_URL             (https://guttacavat.mx)
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  recordatorios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mandar recordatorios
+        env:
+          SECRETO: ${{ secrets.RECORDATORIOS_SECRETO }}
+          SITIO: ${{ vars.SITIO_URL }}
+        run: |
+          if [ -z "$SECRETO" ] || [ -z "$SITIO" ]; then echo "Falta RECORDATORIOS_SECRETO o SITIO_URL"; exit 1; fi
+          curl -fsS --max-time 120 -H "Authorization: Bearer $SECRETO" "$SITIO/api/recordatorios"

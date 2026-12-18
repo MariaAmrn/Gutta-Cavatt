@@ -25,3 +25,52 @@ export async function buscarReserva(uid: string): Promise<Reserva | null | "sin-
     correo: String(asistente?.email ?? ""),
   };
 }
+
+export type ReservaLista = Reserva & { slug: string; meet: string };
+
+/** Reservas próximas de Cal.com cuyo inicio cae entre `desde` y `hasta`. */
+export async function listarReservas(desde: Date, hasta: Date): Promise<ReservaLista[] | "sin-clave" | "error"> {
+  const clave = process.env.CAL_API_KEY;
+  if (!clave) return "sin-clave";
+  const base = process.env.CAL_API_URL || "https://api.cal.com/v2";
+  const todas: ReservaLista[] = [];
+  for (let skip = 0; skip < 1000; skip += 100) {
+    const q = new URLSearchParams({
+      status: "upcoming",
+      afterStart: desde.toISOString(),
+      beforeEnd: new Date(hasta.getTime() + 12 * 3600e3).toISOString(),
+      take: "100",
+      skip: String(skip),
+    });
+    const res = await fetch(`${base}/bookings?${q}`, {
+      headers: { Authorization: `Bearer ${clave}`, "cal-api-version": "2024-08-13" },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error("[cal] listar reservas respondió", res.status);
+      return "error";
+    }
+    const j = await res.json().catch(() => null);
+    const lista: Record<string, any>[] = Array.isArray(j?.data) ? j.data : [];
+    for (const d of lista) {
+      const a = Array.isArray(d.attendees) ? d.attendees[0] : undefined;
+      const lugar = typeof d.location === "string" ? d.location : "";
+      todas.push({
+        uid: String(d.uid ?? ""),
+        titulo: String(d.title ?? ""),
+        inicio: String(d.start ?? d.startTime ?? ""),
+        estado: String(d.status ?? "").toLowerCase(),
+        nombre: String(a?.name ?? ""),
+        correo: String(a?.email ?? ""),
+        slug: String(d.eventType?.slug ?? d.eventTypeSlug ?? ""),
+        meet: String(d.meetingUrl ?? (/^https:\/\//.test(lugar) ? lugar : "")),
+      });
+    }
+    if (lista.length < 100) break;
+  }
+  const a = desde.getTime(), b = hasta.getTime();
+  return todas.filter((r) => {
+    const t = new Date(r.inicio).getTime();
+    return r.uid && t >= a && t < b;
+  });
+}
