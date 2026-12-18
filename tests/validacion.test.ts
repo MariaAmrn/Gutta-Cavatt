@@ -49,3 +49,12 @@ test("solo acepta ligas de cancelación de Cal.com", () => {
   assert.equal(ligaCalSegura("javascript:alert(1)"), null);
   assert.equal(ligaCalSegura("http://app.cal.com/x"), null);
 });
+
+import { uidDeReserva } from "../lib/validacion.ts";
+
+test("extrae el identificador de la reserva de la liga de Cal.com", () => {
+  assert.equal(uidDeReserva("https://app.cal.com/booking/aBc123xyz?cancel=true&allRemainingBookings=false"), "aBc123xyz");
+  assert.equal(uidDeReserva("aBc123xyz"), "aBc123xyz");
+  assert.equal(uidDeReserva("https://app.cal.com/booking/"), null);
+  assert.equal(uidDeReserva("<script>"), null);
+});

@@ -106,3 +106,9 @@ export function ligaCalSegura(liga: string, origenCal = "https://app.cal.com"): 
     return null;
   }
 }
+
+/** Saca el identificador de la reserva de la liga de cancelar de Cal.com (…/booking/<uid>?cancel=true). */
+export function uidDeReserva(texto: string): string | null {
+  const m = /\/booking\/([A-Za-z0-9_-]{6,80})(?:[/?#]|$)/.exec(texto) ?? /^([A-Za-z0-9_-]{6,80})$/.exec(texto.trim());
+  return m ? m[1] : null;
+}

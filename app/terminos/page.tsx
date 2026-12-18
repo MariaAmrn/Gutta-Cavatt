@@ -26,7 +26,7 @@ export default function Terminos() {
         <h2>Confirmación y recordatorio</h2>
         <p>
           Al reservar recibes un correo de confirmación con la liga de Google Meet y las opciones para <strong>reagendar</strong> o <strong>cancelar</strong>.
-          Un día antes de tu sesión te llega otro correo para confirmarla, también con las opciones para reagendar o cancelar. Reagendar te lleva al
+          Un día antes de tu sesión te llega otro correo para confirmarla con un solo clic, también con las opciones para reagendar o cancelar. Reagendar te lleva al
           calendario para elegir un nuevo horario.
         </p>
 
