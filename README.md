@@ -54,6 +54,8 @@ npm run build
    Revisar en Cal.com que los nombres de las variables sean los que ofrece el editor de workflows.
 7. Poner en la descripción de cada evento la leyenda de reembolsos: «Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.»
 8. **Reembolsos**: Cal.com no calcula reembolsos parciales. Cuando alguien cancele, María hace el reembolso desde el panel de Stripe (Pagos → el cobro → Reembolsar): el total si canceló dentro de las 24 h siguientes a reservar, o la mitad si fue después.
+   - **Planes mensuales (Advisory y Growth)**: misma regla y misma forma de cancelar, con la liga «Cancelar» de sus correos. Ojo: cancelar una sesión en Cal.com **no detiene la suscripción de Stripe**. Cuando un cliente de plan cancele (Cal.com avisa a María por correo con el motivo), María cancela la suscripción en Stripe (Clientes → el cliente → Suscripción → Cancelar) y reembolsa el último cobro: total si fue a más tardar 24 h después de pagarlo; si no, la mitad.
+   - En los eventos `advisory` y `growth`, conviene agregar una pregunta en la cancelación o en la descripción: «Si quieres cancelar tu plan completo, escríbelo en el motivo de cancelación».
 9. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
 
 ### 2. Stripe: planes mensuales (cuenta de María)
@@ -63,7 +65,6 @@ La app de Stripe de Cal.com cobra **una vez por reserva**. Por eso el cobro mens
    - Advisory: `https://guttacavat.mx/?plan=adv&session_id={CHECKOUT_SESSION_ID}#agenda`
    - Growth: `https://guttacavat.mx/?plan=grow&session_id={CHECKOUT_SESSION_ID}#agenda`
 3. Poner las ligas en `NEXT_PUBLIC_STRIPE_LIGA_*`, los IDs de precio en `STRIPE_PRECIO_*` y una **clave restringida** con permiso solo de lectura de Checkout Sessions en `STRIPE_SECRET_KEY`.
-4. Activar el portal de clientes de Stripe para que puedan cancelar su plan.
 
 ### 3. Resend: correo de cotizaciones
 Crear una cuenta en resend.com, generar una API key y llenar `RESEND_API_KEY` y `COTIZACION_CORREO_DESTINO`. Para enviar desde el dominio, agregar `guttacavat.mx` en Resend y copiar los registros DNS que indique en Vercel (Domains → guttacavat.mx → DNS Records); luego usar un remitente como `Gutta Cavat <cotizaciones@guttacavat.mx>`. Mientras no esté verificado, el remitente de prueba `onboarding@resend.dev` solo entrega al correo con el que se abrió la cuenta de Resend.
@@ -77,8 +78,8 @@ El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel
 - Aviso de privacidad: correo de contacto y domicilio confirmados.
 - Confirmación y recordatorio un día antes con opciones de **cancelar y reagendar**. Reembolso total si se cancela a más tardar 24 h después de reservar; después, la mitad.
 - El dominio **guttacavat.mx ya está comprado** en Vercel. No comprar nada.
+- Planes mensuales (Advisory y Growth): **misma regla de reembolso y misma forma de cancelar** que las sesiones.
 
 ## Pendiente
-- Cómo se cancela un plan mensual (Advisory o Growth) y si aplica la misma regla de reembolso. Mientras tanto, el portal de clientes de Stripe permite cancelarlo.
 - Que un abogado revise el aviso de privacidad y las condiciones.
 - Revisar la marca Gutta Cavat en el IMPI.

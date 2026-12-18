@@ -28,7 +28,7 @@ export function Pie() {
           salud mental. Si estás en crisis, llama a la Línea de la Vida: 800 911 2000, gratis las 24 horas, o al 911.
         </p>
         <p>La asesoría de finanzas personales es educativa y no es una recomendación de inversión en valores específicos.</p>
-        <p>Puedes reagendar o cancelar desde tus correos. Si cancelas a más tardar 24 horas después de haber reservado, se devuelve el total; pasado ese tiempo, se devuelve la mitad. Pago electrónico. Precios con IVA incluido. Emito factura a empresas.</p>
+        <p>Puedes reagendar o cancelar desde tus correos. Si cancelas a más tardar 24 horas después de haber reservado o contratado tu plan, se devuelve el total; pasado ese tiempo, se devuelve la mitad. Pago electrónico. Precios con IVA incluido. Emito factura a empresas.</p>
         <div className="pie-links">
           <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
           <Link href="/terminos">Condiciones de servicio y cancelación</Link>
