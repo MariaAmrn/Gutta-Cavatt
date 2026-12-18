@@ -31,7 +31,7 @@ npm run build
 
 ### 1. Cal.com (cuenta de María)
 1. **Settings → Calendars**: conectar Google Calendar. Así solo se muestran sus horarios libres.
-2. **Apps**: instalar **Google Meet** y la app de **Stripe** (conectar su cuenta de Stripe).
+2. **Apps**: instalar **Google Meet** y la app de **Stripe** (conectar su cuenta de Stripe). El precio de cada sesión se pone dentro del evento, en **Pagos y asientos** (no en la pestaña Aplicaciones).
 3. Crear estos **tipos de evento**, con ubicación Google Meet y zona horaria de Ciudad de México. El *slug* debe ser exactamente este:
 
    | Servicio | Slug | Duración | Pago en Cal.com |
@@ -59,11 +59,11 @@ npm run build
      - *Solo esta sesión*: después de enviar el motivo, el sitio lleva a la liga de cancelar de Cal.com, que cancela esa sesión y libera el horario. El plan sigue activo.
      - *Plan completo*: María recibe la solicitud con el motivo, cancela la suscripción en Stripe (Clientes → el cliente → Suscripción → Cancelar), cancela en Cal.com las sesiones futuras y reembolsa el último cobro: total si fue a más tardar 24 h después de pagarlo; si no, la mitad.
    - Como el correo de confirmación que Cal.com manda solo no admite botones propios, para `advisory` y `growth` hay que hacer los correos con **Workflows** (uno «Cuando se reserva el evento» y el recordatorio de 24 h antes). En ambos, en lugar de la liga «Cancelar» sola, poner los dos botones:
-     - Cancelar solo esta sesión: `https://guttacavat.mx/cancelar?plan=adv&nombre={ATTENDEE_NAME}&correo={ATTENDEE_EMAIL}&sesion={CANCEL_URL}`
-     - Cancelar mi plan completo: la misma liga (la página muestra los dos botones y el cuadro del motivo).
+     - Cancelar solo esta sesión: `https://guttacavat.mx/cancelar?plan=adv&correo={ATTENDEE_EMAIL}&sesion={CANCEL_URL}` (`sesion=` siempre al final)
+     - Cancelar mi plan completo: la misma liga (la página muestra los dos botones y el cuadro del motivo; el nombre se escribe ahí).
      - Reagendar: `{RESCHEDULE_URL}`
      
-     En Growth, cambiar `plan=adv` por `plan=grow`. Si el editor de Cal.com no codifica las variables dentro de la liga, el sitio igual funciona: los datos vienen prellenados y la persona puede corregirlos. Desactivar en esos dos eventos el correo de confirmación estándar para que no lleguen dos.
+     En Growth, cambiar `plan=adv` por `plan=grow`. Cal.com pega su liga de cancelar tal cual; la página reconstruye sus parámetros, por eso `sesion=` debe ir al final. Desactivar en esos dos eventos el correo de confirmación estándar para que no lleguen dos.
 9. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
 
 ### 2. Stripe: planes mensuales (cuenta de María)
