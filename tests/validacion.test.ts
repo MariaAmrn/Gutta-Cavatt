@@ -32,3 +32,20 @@ test("la cotización ignora tamaños inventados y recorta textos largos", () => 
 test("escapa HTML para el correo a María", () => {
   assert.equal(escaparHtml(`<b a="x">&'`), "&lt;b a=&quot;x&quot;&gt;&amp;&#39;");
 });
+
+import { validarCancelacionPlan, ligaCalSegura } from "../lib/validacion.ts";
+
+test("cancelar exige tipo, plan válido, nombre, correo y motivo", () => {
+  const r = validarCancelacionPlan({ tipo: "plan", plan: "grow", nombre: "Ana", correo: "ana@acme.mx", motivo: " Ya no lo necesito " });
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(r.datos.motivo, "Ya no lo necesito");
+  const mal = validarCancelacionPlan({ tipo: "todo", plan: "talk", nombre: "Ana", correo: "ana@acme.mx", motivo: "  " });
+  assert.deepEqual(mal.ok ? [] : mal.errores, ["tipo", "plan", "motivo"]);
+});
+
+test("solo acepta ligas de cancelación de Cal.com", () => {
+  assert.equal(ligaCalSegura("https://app.cal.com/booking/abc?cancel=true"), "https://app.cal.com/booking/abc?cancel=true");
+  assert.equal(ligaCalSegura("https://evil.com/booking/abc"), null);
+  assert.equal(ligaCalSegura("javascript:alert(1)"), null);
+  assert.equal(ligaCalSegura("http://app.cal.com/x"), null);
+});

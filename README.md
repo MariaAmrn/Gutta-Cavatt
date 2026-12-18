@@ -11,6 +11,7 @@ Sitio de la firma de asesoría de María Arriaga Moreno, programado a partir del
   2. Escribes nombre y correo **dos veces**. El sitio valida que los correos coincidan (sin distinguir mayúsculas) y no deja pegar en la confirmación.
   3. Sesiones personales: se abre el calendario de Cal.com con tus datos ya llenos. Ahí eliges día y hora y pagas al reservar (Stripe conectado a Cal.com).
   4. Advisory y Growth: primero pasas a una liga de pago de Stripe con **cobro mensual recurrente**. Al volver, el servidor revisa con Stripe que el pago esté completo y que sea del plan correcto, y después se abre el calendario para agendar la primera sesión.
+- **Cancelar en planes mensuales** (`/cancelar`, `app/api/cancelar/route.ts`): dos botones, «Cancelar solo esta sesión» y «Cancelar mi plan completo», y siempre el cuadro del motivo, que es obligatorio y le llega a María por correo. Solo redirige a ligas de cancelación de Cal.com.
 - **Cotización** (Fractional Management, Strategic Partner y Capacitación): pide nombre, empresa, puesto, tamaño, correo, teléfono y qué quiere resolver. «¿Qué te interesa?» llega ya seleccionado según el botón que se usó. La solicitud se envía al correo de María con Resend (`app/api/cotizacion/route.ts`), con validación, campo trampa contra bots y límite de envíos.
 - **Avisos**: `/aviso-de-privacidad` (con el domicilio y el correo de privacidad que dio María) y `/terminos` (confirmación y recordatorio con opciones de reagendar y cancelar, reembolsos, Platiquemos no es terapia, Educación financiera no recomienda valores, precios con IVA incluido, factura a empresas).
 - **Ícono del sitio**: el sello compacto G|C (`app/icon.svg`). El sello circular para documentos y facturas está en `components/Sello.tsx` (`SelloCircular`).
@@ -54,8 +55,15 @@ npm run build
    Revisar en Cal.com que los nombres de las variables sean los que ofrece el editor de workflows.
 7. Poner en la descripción de cada evento la leyenda de reembolsos: «Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.»
 8. **Reembolsos**: Cal.com no calcula reembolsos parciales. Cuando alguien cancele, María hace el reembolso desde el panel de Stripe (Pagos → el cobro → Reembolsar): el total si canceló dentro de las 24 h siguientes a reservar, o la mitad si fue después.
-   - **Planes mensuales (Advisory y Growth)**: misma regla y misma forma de cancelar, con la liga «Cancelar» de sus correos. Ojo: cancelar una sesión en Cal.com **no detiene la suscripción de Stripe**. Cuando un cliente de plan cancele (Cal.com avisa a María por correo con el motivo), María cancela la suscripción en Stripe (Clientes → el cliente → Suscripción → Cancelar) y reembolsa el último cobro: total si fue a más tardar 24 h después de pagarlo; si no, la mitad.
-   - En los eventos `advisory` y `growth`, conviene agregar una pregunta en la cancelación o en la descripción: «Si quieres cancelar tu plan completo, escríbelo en el motivo de cancelación».
+   - **Planes mensuales (Advisory y Growth)**: misma regla de reembolso, pero con **dos botones**: «Cancelar solo esta sesión» y «Cancelar mi plan completo». Los dos llevan a la página del sitio `/cancelar`, que siempre pide el **motivo de cancelación** y se lo manda a María por correo:
+     - *Solo esta sesión*: después de enviar el motivo, el sitio lleva a la liga de cancelar de Cal.com, que cancela esa sesión y libera el horario. El plan sigue activo.
+     - *Plan completo*: María recibe la solicitud con el motivo, cancela la suscripción en Stripe (Clientes → el cliente → Suscripción → Cancelar), cancela en Cal.com las sesiones futuras y reembolsa el último cobro: total si fue a más tardar 24 h después de pagarlo; si no, la mitad.
+   - Como el correo de confirmación que Cal.com manda solo no admite botones propios, para `advisory` y `growth` hay que hacer los correos con **Workflows** (uno «Cuando se reserva el evento» y el recordatorio de 24 h antes). En ambos, en lugar de la liga «Cancelar» sola, poner los dos botones:
+     - Cancelar solo esta sesión: `https://guttacavat.mx/cancelar?plan=adv&nombre={ATTENDEE_NAME}&correo={ATTENDEE_EMAIL}&sesion={CANCEL_URL}`
+     - Cancelar mi plan completo: la misma liga (la página muestra los dos botones y el cuadro del motivo).
+     - Reagendar: `{RESCHEDULE_URL}`
+     
+     En Growth, cambiar `plan=adv` por `plan=grow`. Si el editor de Cal.com no codifica las variables dentro de la liga, el sitio igual funciona: los datos vienen prellenados y la persona puede corregirlos. Desactivar en esos dos eventos el correo de confirmación estándar para que no lleguen dos.
 9. Poner el usuario en `NEXT_PUBLIC_CAL_USUARIO`.
 
 ### 2. Stripe: planes mensuales (cuenta de María)
@@ -78,7 +86,7 @@ El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel
 - Aviso de privacidad: correo de contacto y domicilio confirmados.
 - Confirmación y recordatorio un día antes con opciones de **cancelar y reagendar**. Reembolso total si se cancela a más tardar 24 h después de reservar; después, la mitad.
 - El dominio **guttacavat.mx ya está comprado** en Vercel. No comprar nada.
-- Planes mensuales (Advisory y Growth): **misma regla de reembolso y misma forma de cancelar** que las sesiones.
+- Planes mensuales (Advisory y Growth): misma regla de reembolso que las sesiones, con **dos botones** (cancelar solo la sesión o el plan completo) y siempre un cuadro para el motivo de cancelación.
 
 ## Pendiente
 - Que un abogado revise el aviso de privacidad y las condiciones.

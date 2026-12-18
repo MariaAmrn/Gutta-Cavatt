@@ -74,3 +74,35 @@ export function validarCotizacion(entrada: unknown): { ok: true; datos: Cotizaci
 export function escaparHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
+
+export const PLANES_MENSUALES = { adv: "Advisory", grow: "Growth" } as const;
+export type PlanMensual = keyof typeof PLANES_MENSUALES;
+
+export type Cancelacion = { tipo: "sesion" | "plan"; plan: PlanMensual; nombre: string; correo: string; motivo: string };
+
+/** Cancelar una sesión de un plan mensual o el plan completo. El motivo siempre es obligatorio. */
+export function validarCancelacionPlan(entrada: unknown): { ok: true; datos: Cancelacion } | { ok: false; errores: string[] } {
+  const e = (entrada && typeof entrada === "object" ? entrada : {}) as Record<string, unknown>;
+  const txt = (k: string, max: number) => (typeof e[k] === "string" ? (e[k] as string).trim().slice(0, max) : "");
+  const tipo = e.tipo === "sesion" || e.tipo === "plan" ? e.tipo : null;
+  const plan = typeof e.plan === "string" && e.plan in PLANES_MENSUALES ? (e.plan as PlanMensual) : null;
+  const datos: Cancelacion = { tipo: tipo ?? "plan", plan: plan ?? "adv", nombre: txt("nombre", 120), correo: txt("correo", 200), motivo: txt("motivo", 4000) };
+  const errores: string[] = [];
+  if (!tipo) errores.push("tipo");
+  if (!plan) errores.push("plan");
+  if (!datos.nombre) errores.push("nombre");
+  if (!correoValido(datos.correo)) errores.push("correo");
+  if (!datos.motivo) errores.push("motivo");
+  return errores.length ? { ok: false, errores } : { ok: true, datos };
+}
+
+/** Solo se redirige a ligas de cancelación de Cal.com (evita redirecciones abiertas). */
+export function ligaCalSegura(liga: string, origenCal = "https://app.cal.com"): string | null {
+  try {
+    const u = new URL(liga);
+    const permitidos = new Set(["cal.com", "app.cal.com", new URL(origenCal).hostname]);
+    return u.protocol === "https:" && permitidos.has(u.hostname) ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

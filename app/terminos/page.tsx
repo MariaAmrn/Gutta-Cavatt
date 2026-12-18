@@ -35,9 +35,10 @@ export default function Terminos() {
           Si cancelas a más tardar 24 horas después de haber hecho tu reserva, se te devuelve el total. Pasado ese tiempo, solo se devuelve la mitad.
         </p>
         <p>
-          Los planes mensuales Advisory y Growth siguen las mismas reglas: sus sesiones se reagendan o cancelan desde tus correos, y el plan se cancela
-          igual, con la opción de cancelar de tus correos. El reembolso del cobro mensual es total si cancelas a más tardar 24 horas después de haberlo
-          pagado; pasado ese tiempo, se devuelve la mitad.
+          En los planes mensuales Advisory y Growth, tus correos traen dos opciones de cancelación: <strong>cancelar solo la sesión</strong> o{" "}
+          <strong>cancelar el plan completo</strong>. En ambos casos se pide el motivo de cancelación. Las sesiones también se pueden reagendar desde tus
+          correos. Se aplica la misma regla: reembolso total si cancelas a más tardar 24 horas después de haber reservado o pagado; pasado ese tiempo,
+          se devuelve la mitad.
         </p>
 
         <h2>Alcance</h2>
