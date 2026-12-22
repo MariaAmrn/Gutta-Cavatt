@@ -129,7 +129,7 @@ export function FormCotizacion({ interes, alCerrar }: { interes: Interes; alCerr
         <div role="status" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <p style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Gracias{nombrePila ? `, ${nombrePila}` : ""}. Recibí tu solicitud.</p>
           <p style={{ margin: 0, fontSize: 16, color: "#e6e6ec" }}>
-            Te envié una confirmación a {d.correo.trim()}. Te escribo ahí para agendar la llamada de diagnóstico y preparar tu propuesta.
+            Te envié una confirmación a tu correo. Te escribo ahí para agendar la llamada de diagnóstico y preparar tu propuesta.
           </p>
         </div>
       )}

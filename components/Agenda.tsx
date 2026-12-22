@@ -207,7 +207,7 @@ export function Agenda() {
                   <div>
                     <p className="pago-ok-titulo">¡Pago recibido! Tu plan {actual.nombre.replace(/ \(mensual\)$/, "")} quedó activo.</p>
                     <p style={{ margin: 0 }}>
-                      Stripe te envió el recibo a <strong>{correo.trim()}</strong>. El cobro de {actual.precio} MXN se repite cada mes. Ahora elige el día y la hora de tu primera sesión.
+                      Stripe te envió el recibo a tu correo. El cobro de {actual.precio} MXN se repite cada mes. Ahora elige el día y la hora de tu primera sesión.
                     </p>
                   </div>
                 </div>
@@ -216,7 +216,7 @@ export function Agenda() {
                 <span>
                   <strong>{actual.nombre}</strong> · {totalTexto}
                   <br />
-                  <span className="muted">{nombre.trim()} · {correo.trim()}</span>
+                  <span className="muted">{nombre.trim()}</span>
                 </span>
                 {!actual.mensual && (
                   <button type="button" className="btn btn-contorno" style={{ minHeight: 40, padding: "0 16px", fontSize: 14 }} onClick={() => setPaso("datos")}>
@@ -237,7 +237,7 @@ export function Agenda() {
                 {reserva?.inicio ? `, ${formatoFecha(reserva.inicio)} (hora de Ciudad de México)` : ""}.
               </p>
               <p style={{ margin: 0 }}>
-                Te enviamos la liga de Google Meet a <strong>{correo.trim()}</strong>, con opciones para reagendar o cancelar. Un día antes te llegará un correo para confirmar tu sesión.
+                Te enviamos la liga de Google Meet a tu correo, con opciones para reagendar o cancelar. Un día antes te llegará un correo para confirmar tu sesión.
               </p>
               <button type="button" className="btn btn-contorno" style={{ alignSelf: "flex-start" }} onClick={() => { setPaso("datos"); setReserva(null); setIntento(false); setPlanPagado(false); }}>
                 Agendar otra sesión
