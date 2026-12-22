@@ -59,7 +59,7 @@ export function Agenda() {
     const plan = q.get("plan");
     const sesion = q.get("session_id");
     if (!plan || !sesion || !servicioPorId(plan)?.mensual) return;
-    let borrador: { nombre?: string; notas?: string } = {};
+    let borrador: { nombre?: string; correo?: string; notas?: string } = {};
     try {
       borrador = JSON.parse(sessionStorage.getItem(CLAVE_BORRADOR) || "{}");
     } catch {}
@@ -71,8 +71,11 @@ export function Agenda() {
       .then((v: { ok: boolean; nombre?: string; correo?: string }) => {
         if (!v.ok || !v.correo) throw new Error("no verificado");
         setNombre(borrador.nombre || v.nombre || "");
-        setCorreo(v.correo);
-        setCorreo2(v.correo);
+        // El correo que la persona escribió (dos veces) en el sitio manda; Apple Pay o Link
+        // pueden cambiar el de Stripe por el de su cuenta.
+        const correoFinal = borrador.correo || v.correo;
+        setCorreo(correoFinal);
+        setCorreo2(correoFinal);
         setNotas(borrador.notas || "");
         setPlanPagado(true);
         setPaso("calendario");
@@ -95,7 +98,7 @@ export function Agenda() {
         setAviso("El pago de este plan aún no está configurado.");
         return;
       }
-      sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ nombre: nombre.trim(), notas: notas.trim() }));
+      sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ nombre: nombre.trim(), correo: correo.trim(), notas: notas.trim() }));
       const u = new URL(liga);
       u.searchParams.set("prefilled_email", correo.trim());
       u.searchParams.set("locale", "es-419");
