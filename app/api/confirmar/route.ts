@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { correoValido, uidDeReserva } from "@/lib/validacion";
 import { avisarAMaria, demasiadas, estadoHttp } from "@/lib/correo";
+import { reservaInactiva } from "@/lib/recordatorio";
 import { buscarReserva } from "@/lib/cal";
 
 // Confirmación en un clic desde el recordatorio de un día antes.
@@ -24,9 +25,8 @@ export async function POST(req: Request) {
   const reserva = await buscarReserva(uid);
   if (reserva === null) return NextResponse.json({ ok: false, error: "no-encontrada" }, { status: 404 });
   if (reserva !== "sin-clave") {
-    if (reserva.estado.includes("cancel") || reserva.estado.includes("reject")) {
-      return NextResponse.json({ ok: false, error: "cancelada" }, { status: 409 });
-    }
+    const inactiva = reservaInactiva(reserva.estado);
+    if (inactiva) return NextResponse.json({ ok: false, error: inactiva }, { status: 409 });
     if (reserva.inicio && new Date(reserva.inicio).getTime() < Date.now()) {
       return NextResponse.json({ ok: false, error: "pasada" }, { status: 409 });
     }

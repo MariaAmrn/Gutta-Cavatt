@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Estado = "confirmando" | "ok" | "cancelada" | "pasada" | "error";
+type Estado = "confirmando" | "ok" | "cancelada" | "pendiente" | "pasada" | "error";
 
 const TEXTOS: Record<Exclude<Estado, "confirmando" | "ok">, string> = {
   cancelada: "Esta sesión ya estaba cancelada, así que no se puede confirmar. Si quieres agendar otra, hazlo desde el sitio.",
+  pendiente: "Esta reserva aún no está confirmada porque falta completar el pago. Revisa el correo de Cal.com para pagar, o agenda de nuevo desde el sitio.",
   pasada: "Esta sesión ya pasó.",
   error: "No pudimos confirmar tu sesión en este momento. Inténtalo de nuevo en unos minutos o responde el correo del recordatorio.",
 };
@@ -28,7 +29,7 @@ export function Confirmar({ sesion, correo }: { sesion: string; correo: string }
             setCuando(new Intl.DateTimeFormat("es-MX", { dateStyle: "full", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(j.inicio)));
           }
           setEstado("ok");
-        } else setEstado(j.error === "cancelada" ? "cancelada" : j.error === "pasada" ? "pasada" : "error");
+        } else setEstado(j.error === "cancelada" ? "cancelada" : j.error === "pendiente" ? "pendiente" : j.error === "pasada" ? "pasada" : "error");
       })
       .catch(() => setEstado("error"));
   }, [sesion, correo]);

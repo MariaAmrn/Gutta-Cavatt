@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { listarReservas } from "@/lib/cal";
 import { enviarCorreo } from "@/lib/correo";
-import { armarRecordatorio } from "@/lib/recordatorio";
+import { armarRecordatorio, reservaInactiva } from "@/lib/recordatorio";
 
 // Recordatorio un día antes, enviado por el sitio (los flujos de Cal.com con texto propio son de pago).
 // Lo llama cada hora la tarea de GitHub Actions (.github/workflows/recordatorios.yml) con
@@ -33,7 +33,8 @@ export async function GET(req: Request) {
 
   const resultado: { uid: string; sesion: string; para: string; envio: string }[] = [];
   for (const r of reservas) {
-    if (r.estado.includes("cancel") || r.estado.includes("reject") || !r.correo) continue;
+    // Sin pago o canceladas: no se recuerdan (Cal.com las marca «pendiente» mientras no se paga).
+    if (reservaInactiva(r.estado) || !r.correo) continue;
     const correo = armarRecordatorio(r, sitio, calOrigen);
     if (!correo) continue; // no es un evento de Gutta Cavat
     const envio = simular

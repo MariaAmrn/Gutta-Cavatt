@@ -13,6 +13,14 @@ export function servicioDeReserva(r: Pick<DatosRecordatorio, "slug" | "titulo">)
   return SERVICIOS_AGENDA.find((s) => r.titulo.toLowerCase().startsWith(s.nombre.replace(/ \(mensual\)$/, "").toLowerCase()));
 }
 
+/** Reservas que no deben recibir recordatorio ni confirmarse: canceladas, rechazadas o sin pago / sin aprobar. */
+export function reservaInactiva(estado: string): "cancelada" | "pendiente" | null {
+  const e = estado.toLowerCase();
+  if (e.includes("cancel") || e.includes("reject")) return "cancelada";
+  if (e.includes("pending") || e.includes("unconfirmed") || e.includes("awaiting")) return "pendiente";
+  return null;
+}
+
 export function armarRecordatorio(r: DatosRecordatorio, sitio: string, calOrigen = "https://app.cal.com") {
   const s = servicioDeReserva(r);
   if (!s) return null;

@@ -33,3 +33,13 @@ test("escapa el nombre en el HTML", () => {
   const c = armarRecordatorio({ ...base, slug: "sesion-kam", nombre: "<b>x</b>" }, "https://guttacavat.mx")!;
   assert.doesNotMatch(c.html, /<b>x<\/b>/);
 });
+
+test("reservaInactiva: sin pago o canceladas no reciben recordatorio", async () => {
+  const { reservaInactiva } = await import("../lib/recordatorio.ts");
+  assert.equal(reservaInactiva("accepted"), null);
+  assert.equal(reservaInactiva("ACCEPTED"), null);
+  assert.equal(reservaInactiva("pending"), "pendiente");
+  assert.equal(reservaInactiva("unconfirmed"), "pendiente");
+  assert.equal(reservaInactiva("cancelled"), "cancelada");
+  assert.equal(reservaInactiva("rejected"), "cancelada");
+});

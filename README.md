@@ -56,7 +56,7 @@ npm run build
    - En **Advisory y Growth**, en lugar de «Cancelar», dos botones: **«Cancelar solo esta sesión»** y **«Cancelar mi plan completo»**, hacia `/cancelar`.
    - La leyenda de reembolsos.
 
-   Nunca sale dos veces: cada recordatorio lleva una clave de idempotencia por reserva y Resend no repite ese envío. Asesoría FATED y cualquier otro evento que no sea de Gutta Cavat se ignoran. Las reservas hechas con menos de 20 horas de anticipación no reciben recordatorio (ya tienen su confirmación reciente).
+   Nunca sale dos veces: cada recordatorio lleva una clave de idempotencia por reserva y Resend no repite ese envío. Asesoría FATED y cualquier otro evento que no sea de Gutta Cavat se ignoran, igual que las reservas canceladas o **pendientes** (Cal.com marca «pendiente» una reserva cuyo pago no se completó; esas tampoco se pueden confirmar). Las reservas hechas con menos de 20 horas de anticipación no reciben recordatorio (ya tienen su confirmación reciente).
 
    Para que funcione:
    1. Cal.com → **Settings → Developer → API keys**: crear una clave y ponerla en Vercel como `CAL_API_KEY`.
