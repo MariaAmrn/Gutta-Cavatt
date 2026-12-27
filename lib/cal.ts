@@ -78,7 +78,7 @@ export async function listarReservas(desde: Date, hasta: Date): Promise<ReservaL
 export type ReservaSinPago = { uid: string; slug: string; titulo: string; estado: string; creada: string; inicio: string };
 
 /** Reservas sin confirmar (Cal.com las deja así mientras no se paga). */
-export async function listarSinConfirmar(): Promise<ReservaSinPago[] | "sin-clave" | "error"> {
+export async function listarSinConfirmar(): Promise<ReservaSinPago[] | "sin-clave" | "clave-invalida" | "error"> {
   const clave = process.env.CAL_API_KEY;
   if (!clave) return "sin-clave";
   const base = process.env.CAL_API_URL || "https://api.cal.com/v2";
@@ -91,7 +91,8 @@ export async function listarSinConfirmar(): Promise<ReservaSinPago[] | "sin-clav
     });
     if (!res.ok) {
       console.error("[cal] listar sin confirmar respondió", res.status);
-      return "error";
+      // 401/403: la clave de Cal.com venció o la borraron.
+      return res.status === 401 || res.status === 403 ? "clave-invalida" : "error";
     }
     const j = await res.json().catch(() => null);
     const lista: Record<string, any>[] = Array.isArray(j?.data) ? j.data : [];

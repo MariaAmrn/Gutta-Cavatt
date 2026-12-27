@@ -5,7 +5,7 @@ import { escaparHtml } from "./validacion";
 
 export type ResultadoEnvio = "ok" | "sin-configurar" | "error";
 
-export async function avisarAMaria(asunto: string, titulo: string, filas: [string, string][], responderA: string): Promise<ResultadoEnvio> {
+export async function avisarAMaria(asunto: string, titulo: string, filas: [string, string][], responderA: string, idempotencia?: string): Promise<ResultadoEnvio> {
   const clave = process.env.RESEND_API_KEY;
   const para = process.env.COTIZACION_CORREO_DESTINO;
   const de = process.env.COTIZACION_CORREO_REMITENTE || "Gutta Cavat <onboarding@resend.dev>";
@@ -21,8 +21,8 @@ export async function avisarAMaria(asunto: string, titulo: string, filas: [strin
     `</table>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: de, to: [para], reply_to: responderA, subject: asunto, html, text: filas.map(([k, v]) => `${k}: ${v}`).join("\n") }),
+    headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json", ...(idempotencia ? { "Idempotency-Key": idempotencia } : {}) },
+    body: JSON.stringify({ from: de, to: [para], ...(responderA ? { reply_to: responderA } : {}), subject: asunto, html, text: filas.map(([k, v]) => `${k}: ${v}`).join("\n") }),
   });
   if (!res.ok) {
     console.error("[correo] Resend respondió", res.status, await res.text().catch(() => ""));

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { cancelarReserva, listarReservas, listarSinConfirmar } from "@/lib/cal";
-import { enviarCorreo } from "@/lib/correo";
+import { avisarAMaria, enviarCorreo } from "@/lib/correo";
 import { armarRecordatorio, debeLiberarse, reservaInactiva } from "@/lib/recordatorio";
 
 // 1) Libera horarios: cancela en Cal.com las sesiones de pago que siguen sin pagar después de
@@ -36,6 +36,21 @@ export async function GET(req: Request) {
   const liberadas: { uid: string; sesion: string; resultado: string }[] = [];
   const sinConfirmar = await listarSinConfirmar();
   if (sinConfirmar === "sin-clave") return NextResponse.json({ ok: false, error: "falta CAL_API_KEY" }, { status: 503 });
+  if (sinConfirmar === "clave-invalida") {
+    // La clave de Cal.com dura máximo un año: si venció, avisar a María (un correo al día).
+    const dia = new Date(ahora).toISOString().slice(0, 10);
+    await avisarAMaria(
+      "Acción necesaria: renovar la clave de Cal.com del sitio",
+      "La clave de Cal.com del sitio dejó de funcionar",
+      [
+        ["Qué pasa", "Mientras no se renueve, el sitio no manda recordatorios ni libera horarios sin pago, y «Confirmar mi sesión» no puede revisar las reservas."],
+        ["Cómo arreglarlo", "1) Cal.com → Settings → Developer → API Keys → crear una nueva (365 días). 2) Vercel → proyecto gutta-cavatt → Settings → Environment Variables → CAL_API_KEY → Edit → pegar la nueva. 3) Deployments → Redeploy. 4) Borrar en Cal.com la clave vieja."],
+      ],
+      "",
+      `cal-clave-invalida-${dia}`,
+    );
+    return NextResponse.json({ ok: false, error: "clave de Cal.com inválida o vencida" }, { status: 502 });
+  }
   if (sinConfirmar === "error") return NextResponse.json({ ok: false, error: "cal" }, { status: 502 });
   for (const r of sinConfirmar) {
     if (!debeLiberarse(r, ahora, plazo)) continue;
