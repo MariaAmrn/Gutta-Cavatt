@@ -74,3 +74,52 @@ export async function listarReservas(desde: Date, hasta: Date): Promise<ReservaL
     return r.uid && t >= a && t < b;
   });
 }
+
+export type ReservaSinPago = { uid: string; slug: string; titulo: string; estado: string; creada: string; inicio: string };
+
+/** Reservas sin confirmar (Cal.com las deja así mientras no se paga). */
+export async function listarSinConfirmar(): Promise<ReservaSinPago[] | "sin-clave" | "error"> {
+  const clave = process.env.CAL_API_KEY;
+  if (!clave) return "sin-clave";
+  const base = process.env.CAL_API_URL || "https://api.cal.com/v2";
+  const todas: ReservaSinPago[] = [];
+  for (let skip = 0; skip < 1000; skip += 100) {
+    const q = new URLSearchParams({ status: "unconfirmed", take: "100", skip: String(skip) });
+    const res = await fetch(`${base}/bookings?${q}`, {
+      headers: { Authorization: `Bearer ${clave}`, "cal-api-version": "2024-08-13" },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error("[cal] listar sin confirmar respondió", res.status);
+      return "error";
+    }
+    const j = await res.json().catch(() => null);
+    const lista: Record<string, any>[] = Array.isArray(j?.data) ? j.data : [];
+    for (const d of lista) {
+      todas.push({
+        uid: String(d.uid ?? ""),
+        slug: String(d.eventType?.slug ?? d.eventTypeSlug ?? ""),
+        titulo: String(d.title ?? ""),
+        estado: String(d.status ?? "").toLowerCase(),
+        creada: String(d.createdAt ?? ""),
+        inicio: String(d.start ?? d.startTime ?? ""),
+      });
+    }
+    if (lista.length < 100) break;
+  }
+  return todas.filter((r) => r.uid);
+}
+
+/** Cancela una reserva en Cal.com (libera el horario y le avisa a la persona). */
+export async function cancelarReserva(uid: string, motivo: string): Promise<boolean> {
+  const clave = process.env.CAL_API_KEY;
+  if (!clave) return false;
+  const base = process.env.CAL_API_URL || "https://api.cal.com/v2";
+  const res = await fetch(`${base}/bookings/${encodeURIComponent(uid)}/cancel`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${clave}`, "cal-api-version": "2024-08-13", "Content-Type": "application/json" },
+    body: JSON.stringify({ cancellationReason: motivo }),
+  });
+  if (!res.ok) console.error("[cal] cancelar", uid, "respondió", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}

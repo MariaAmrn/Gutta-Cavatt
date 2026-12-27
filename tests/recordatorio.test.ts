@@ -43,3 +43,15 @@ test("reservaInactiva: sin pago o canceladas no reciben recordatorio", async () 
   assert.equal(reservaInactiva("cancelled"), "cancelada");
   assert.equal(reservaInactiva("rejected"), "cancelada");
 });
+
+test("debeLiberarse: solo sesiones de pago sin confirmar después del plazo", async () => {
+  const { debeLiberarse } = await import("../lib/recordatorio.ts");
+  const ahora = Date.parse("2026-12-27T12:00:00Z");
+  const r = { slug: "platiquemos", titulo: "", estado: "pending", creada: "2026-12-27T11:00:00Z" };
+  assert.equal(debeLiberarse(r, ahora, 30), true);
+  assert.equal(debeLiberarse({ ...r, creada: "2026-12-27T11:45:00Z" }, ahora, 30), false); // aún en plazo
+  assert.equal(debeLiberarse({ ...r, estado: "accepted" }, ahora, 30), false); // pagada
+  assert.equal(debeLiberarse({ ...r, slug: "advisory" }, ahora, 30), false); // plan: no se paga en Cal
+  assert.equal(debeLiberarse({ ...r, slug: "asesoria-fated" }, ahora, 30), false); // no es de Gutta Cavat
+  assert.equal(debeLiberarse({ ...r, creada: "" }, ahora, 30), false);
+});

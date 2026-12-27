@@ -1,12 +1,13 @@
 name: Recordatorios de sesiones
 
-# Cada hora pide al sitio que mande los recordatorios de un día antes.
+# Cada 15 minutos pide al sitio que libere los horarios que no se pagaron
+# y que mande los recordatorios de un día antes (solo de sesiones pagadas).
 # Configurar en GitHub → Settings → Secrets and variables → Actions:
 #   - Secret  RECORDATORIOS_SECRETO  (el mismo valor que en Vercel)
 #   - Variable SITIO_URL             (https://guttacavat.mx)
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch: {}
 
 permissions: {}

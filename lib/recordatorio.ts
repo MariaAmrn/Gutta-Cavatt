@@ -21,6 +21,22 @@ export function reservaInactiva(estado: string): "cancelada" | "pendiente" | nul
   return null;
 }
 
+/** Sesiones que se pagan dentro de Cal.com (no los planes, que se pagan antes en Stripe). */
+const SLUGS_CON_PAGO = new Set(SERVICIOS_AGENDA.filter((s) => !s.mensual).map((s) => s.calSlug));
+
+/**
+ * ¿Hay que cancelar esta reserva para liberar el horario? Solo si es una sesión de pago de
+ * Gutta Cavat, sigue sin confirmar (no se pagó) y ya pasaron `plazoMin` minutos desde que se hizo.
+ */
+export function debeLiberarse(r: { slug: string; titulo: string; estado: string; creada: string }, ahora: number, plazoMin: number): boolean {
+  if (reservaInactiva(r.estado) !== "pendiente") return false;
+  const s = servicioDeReserva(r);
+  if (!s || !SLUGS_CON_PAGO.has(s.calSlug)) return false;
+  const creada = new Date(r.creada).getTime();
+  if (!Number.isFinite(creada)) return false;
+  return ahora - creada >= plazoMin * 60_000;
+}
+
 export function armarRecordatorio(r: DatosRecordatorio, sitio: string, calOrigen = "https://app.cal.com") {
   const s = servicioDeReserva(r);
   if (!s) return null;
