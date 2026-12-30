@@ -9,6 +9,14 @@ export default function Terminos() {
       <Encabezado base="/" />
       <main className="legal">
         <h1>Condiciones de servicio y cancelación</h1>
+        <p className="muted">Última actualización: 30 de diciembre de 2026</p>
+
+        <h2>Quién presta el servicio</h2>
+        <p>
+          María Arriaga Moreno, persona física que ofrece sus servicios con el nombre comercial Gutta Cavat, con domicilio en Carretera México Toluca 5095,
+          Cuajimalpa, Ciudad de México, C.P. 05320. Para dudas, aclaraciones o quejas, responde cualquiera de los correos de tu reserva o escríbenos desde el
+          formulario de cotización del sitio. Al agendar o contratar aceptas estas condiciones.
+        </p>
 
         <h2>Sesiones</h2>
         <p>
@@ -20,6 +28,10 @@ export default function Terminos() {
         <p>
           Las sesiones personales se pagan al reservar, con pago electrónico. Los planes mensuales Advisory y Growth se cobran cada mes con pago electrónico.
           Strategic Partner, Fractional Management y Capacitación corporativa se cotizan a la medida.
+        </p>
+        <p>
+          Los planes Advisory y Growth <strong>se renuevan y cobran automáticamente cada mes</strong>, en la misma fecha en que los contrataste, hasta que los
+          canceles. Puedes cancelar el plan en cualquier momento desde tus correos; al cancelarlo ya no se hacen más cargos.
         </p>
         <p>Emito factura a empresas.</p>
 
@@ -48,6 +60,26 @@ export default function Terminos() {
         </p>
         <p>
           <strong>Educación financiera</strong> es una asesoría educativa y no es una recomendación de inversión en valores específicos.
+        </p>
+        <p>
+          Las asesorías son orientación profesional basada en experiencia. Las decisiones que tomes y sus resultados son tu responsabilidad; no se garantizan
+          resultados específicos.
+        </p>
+
+        <h2>Materiales</h2>
+        <p>
+          Los materiales que recibas en las sesiones, talleres o programas son para tu uso o el de tu empresa. No pueden revenderse ni publicarse sin permiso.
+        </p>
+
+        <h2>Tus datos</h2>
+        <p>
+          El tratamiento de tus datos personales se rige por nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.
+        </p>
+
+        <h2>Ley aplicable</h2>
+        <p>
+          Estas condiciones se rigen por las leyes de México. Como consumidor, conservas todos los derechos que te da la Ley Federal de Protección al Consumidor
+          y puedes acudir a la Procuraduría Federal del Consumidor (PROFECO).
         </p>
       </main>
       <Pie />
