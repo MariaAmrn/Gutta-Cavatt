@@ -38,8 +38,8 @@ img { max-width: 100%; }
 
 /* Botones */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px; border-radius: 999px; border: 0; font-weight: 600; cursor: pointer; text-decoration: none; }
-.btn-negro { background: var(--tinta); color: #fff; }
-.btn-negro:hover { color: #fff; background: #2a2a2e; }
+.btn-negro { background: var(--azul-matiz); color: #fff; }
+.btn-negro:hover { color: #fff; background: linear-gradient(180deg, #2c6496 0%, #132a5e 100%); }
 .btn-azul { background: var(--azul-matiz); color: #fff; }
 .btn-azul:hover { color: #fff; background: linear-gradient(180deg, #2c6496 0%, #132a5e 100%); }
 .btn-blanco { background: #fff; color: var(--tinta); }
