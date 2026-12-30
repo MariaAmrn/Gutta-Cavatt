@@ -13,7 +13,7 @@ export function SelloCompacto({ size = 52 }: { size?: number }) {
 /** Sello circular para documentos y facturas (versión clara u oscura). */
 export function SelloCircular({ oscuro = false, size = 300 }: { oscuro?: boolean; size?: number }) {
   const tinta = oscuro ? "#ffffff" : "#141416";
-  const acento = oscuro ? "#a9d8f5" : "#141416";
+  const acento = oscuro ? "#9fbde2" : "#141416";
   const id = oscuro ? "anillo-oscuro" : "anillo-claro";
   return (
     <svg width={size} height={size} viewBox="0 0 320 320" role="img" aria-label="Sello circular Gutta Cavat">
@@ -34,7 +34,7 @@ export function SelloCircular({ oscuro = false, size = 300 }: { oscuro?: boolean
 export function Palomita() {
   return (
     <span className="palomita" aria-hidden="true">
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#141416" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5.2l2 2L8 3" /></svg>
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5.2l2 2L8 3" /></svg>
     </span>
   );
 }

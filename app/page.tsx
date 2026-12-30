@@ -4,7 +4,7 @@ import { Agenda } from "@/components/Agenda";
 import { Encabezado, Pie } from "@/components/Marco";
 import { PASOS } from "@/lib/servicios";
 
-const icono = { width: 32, height: 32, viewBox: "0 0 32 32", fill: "none", "aria-hidden": true, stroke: "#3a8fc6", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const icono = { width: 32, height: 32, viewBox: "0 0 32 32", fill: "none", "aria-hidden": true, stroke: "#235481", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const PUESTOS = [
   {

@@ -298,7 +298,7 @@ function Calendario({
         theme: "light",
         layout: "month_view",
         hideEventTypeDetails: false,
-        cssVarsPerTheme: { light: { "cal-brand": "#141416" }, dark: { "cal-brand": "#a9d8f5" } },
+        cssVarsPerTheme: { light: { "cal-brand": "#1b4472" }, dark: { "cal-brand": "#9fbde2" } },
       });
       cal("on", {
         action: "bookingSuccessfulV2",
