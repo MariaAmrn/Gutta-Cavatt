@@ -99,3 +99,7 @@ El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel
 ## Pendiente
 - Que un abogado revise el aviso de privacidad y las condiciones.
 - Revisar la marca Gutta Cavat en el IMPI.
+
+## Página de gracias
+
+`/gracias` es la página a la que Cal.com regresa a la persona después de reservar y pagar una sesión personal. En Cal.com, en Platiquemos, Educación financiera, Liderazgo y KAM: **Avanzado → Redirigir al reservar** → `https://guttacavat.mx/gracias`, con la opción de reenviar los parámetros activada. La página usa solo el primer nombre, la sesión y la fecha; nunca muestra el correo. Sin parámetros muestra un «¡Gracias!» general. No se usa en Advisory ni Growth (esos se agendan dentro del sitio).
