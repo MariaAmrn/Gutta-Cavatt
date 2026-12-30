@@ -105,6 +105,17 @@ export function Agenda() {
       window.location.href = u.toString();
       return;
     }
+    // Sesiones de pago: la pantalla de pago de Cal.com no aparece dentro de otra página (el
+    // navegador la bloquea en el calendario incrustado), así que se reserva y se paga en la
+    // página de Cal.com, con los datos ya llenos.
+    if (CAL_USUARIO) {
+      const u = new URL(`${CAL_ORIGEN}/${CAL_USUARIO}/${actual.calSlug}`);
+      u.searchParams.set("name", nombre.trim());
+      u.searchParams.set("email", correo.trim());
+      if (notas.trim()) u.searchParams.set("notes", notas.trim());
+      window.location.href = u.toString();
+      return;
+    }
     setPaso("calendario");
     desplazarA("agenda");
   }
@@ -183,7 +194,7 @@ export function Agenda() {
                 <p className="muted" style={{ margin: 0, fontSize: 14 }}>
                   {actual.mensual
                     ? "Primero activas tu plan con pago electrónico mensual; al volver eliges el día y la hora de tu primera sesión."
-                    : "Al continuar ves los horarios libres en hora de Ciudad de México y pagas al reservar."}
+                    : "Al continuar pasas a la agenda en línea (Cal.com) con tus datos ya llenos: eliges día y hora en hora de Ciudad de México y pagas ahí mismo con tarjeta."}
                 </p>
               </div>
 
