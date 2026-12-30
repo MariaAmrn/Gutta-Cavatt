@@ -121,7 +121,7 @@ export function FormCotizacion({ interes, alCerrar }: { interes: Interes; alCerr
               Cancelar
             </button>
             <span style={{ fontSize: 13, color: "#a9a9b3" }}>
-              Tus datos solo se usan para responderte. <a href="/aviso-de-privacidad" style={{ color: "#a9a9b3" }}>Aviso de privacidad</a>
+              Al enviar aceptas que usemos tus datos solo para responderte y preparar tu propuesta. <a href="/aviso-de-privacidad" style={{ color: "#a9a9b3" }}>Aviso de privacidad</a>
             </span>
           </div>
         </form>

@@ -32,6 +32,7 @@ export function Agenda() {
   const [correo2, setCorreo2] = useState("");
   const [notas, setNotas] = useState("");
   const [intento, setIntento] = useState(false);
+  const [acepta, setAcepta] = useState(false);
   const [paso, setPaso] = useState<Paso>("datos");
   const [aviso, setAviso] = useState("");
   // true cuando la persona regresa de Stripe con el pago de su plan verificado.
@@ -91,7 +92,7 @@ export function Agenda() {
   function continuar() {
     setIntento(true);
     setAviso("");
-    if (faltaNombre || errorCorreo) return;
+    if (faltaNombre || errorCorreo || !acepta) return;
     if (actual.mensual) {
       const liga = LIGAS_STRIPE[actual.id];
       if (!liga) {
@@ -188,6 +189,23 @@ export function Agenda() {
                 ¿Qué te gustaría trabajar en la sesión?
                 <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} style={{ minHeight: 0 }} />
               </label>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.5, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={acepta}
+                    onChange={(e) => setAcepta(e.target.checked)}
+                    aria-invalid={intento && !acepta}
+                    style={{ width: 18, height: 18, marginTop: 2, flex: "none", accentColor: "var(--azul)" }}
+                  />
+                  <span>
+                    Leí el <a href="/aviso-de-privacidad" target="_blank" rel="noopener">aviso de privacidad</a> y doy mi consentimiento expreso para el tratamiento de mis
+                    datos, incluidos los sensibles o financieros que comparta, para agendar y dar la sesión.
+                  </span>
+                </label>
+                {intento && !acepta && <p role="alert" className="error">Para agendar, marca la casilla del aviso de privacidad.</p>}
+              </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <span className="paso-titulo">3. Día, hora y pago</span>
