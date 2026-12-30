@@ -114,6 +114,8 @@ export function Agenda() {
       u.searchParams.set("name", nombre.trim());
       u.searchParams.set("email", correo.trim());
       if (notas.trim()) u.searchParams.set("notes", notas.trim());
+      // Pregunta obligatoria «aviso» (casilla) en Cal.com: ya la aceptó aquí, llega marcada.
+      u.searchParams.set("aviso", "true");
       window.location.href = u.toString();
       return;
     }
