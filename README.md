@@ -40,7 +40,7 @@ npm run build
 
    | Servicio | Slug | Duración | Pago en Cal.com |
    |---|---|---|---|
-   | Platiquemos | `platiquemos` | 30 min | $49 MXN |
+   | Platiquemos | `platiquemos` | 30 min | $89 MXN |
    | Educación financiera | `educacion-financiera` | 60 min | $799 MXN |
    | Liderazgo y People Management | `liderazgo-people-management` | 60 min | $999 MXN |
    | Sesión individual de KAM | `sesion-kam` | 60 min | $799 MXN |
@@ -86,7 +86,7 @@ La app de Stripe de Cal.com cobra **una vez por reserva**. Por eso el cobro mens
 Crear una cuenta en resend.com, generar una API key y llenar `RESEND_API_KEY` y `COTIZACION_CORREO_DESTINO`. Para enviar desde el dominio, agregar `guttacavat.mx` en Resend y copiar los registros DNS que indique en Vercel (Domains → guttacavat.mx → DNS Records); luego usar un remitente como `Gutta Cavat <cotizaciones@guttacavat.mx>`. Mientras no esté verificado, el remitente de prueba `onboarding@resend.dev` solo entrega al correo con el que se abrió la cuenta de Resend.
 
 ### 4. Vercel
-El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel de María. Importar el repositorio en Vercel, en el proyecto agregar el dominio `guttacavat.mx` (Settings → Domains), capturar las variables de `.env.example` y publicar. Prueba completa recomendada: una reserva de **Platiquemos ($49)** de principio a fin (pago, correo con Meet y recordatorio) y un envío del formulario de cotización.
+El dominio `guttacavat.mx` ya está comprado y registrado en la cuenta de Vercel de María. Importar el repositorio en Vercel, en el proyecto agregar el dominio `guttacavat.mx` (Settings → Domains), capturar las variables de `.env.example` y publicar. Prueba completa recomendada: una reserva de **Platiquemos ($89)** de principio a fin (pago, correo con Meet y recordatorio) y un envío del formulario de cotización.
 
 ## Decisiones de María (18 de diciembre de 2026)
 - Los precios **incluyen IVA**.

@@ -11,7 +11,7 @@ export type ServicioAgenda = {
 };
 
 export const SERVICIOS_AGENDA: ServicioAgenda[] = [
-  { id: "talk", nombre: "Platiquemos", precio: "$49", calSlug: "platiquemos" },
+  { id: "talk", nombre: "Platiquemos", precio: "$89", calSlug: "platiquemos" },
   { id: "money", nombre: "Educación financiera", precio: "$799", calSlug: "educacion-financiera" },
   { id: "mgmt", nombre: "Liderazgo y People Management", precio: "$999", calSlug: "liderazgo-people-management" },
   { id: "kam", nombre: "Sesión individual de KAM", precio: "$799", calSlug: "sesion-kam" },
@@ -123,7 +123,7 @@ export const SESIONES: (Tarjeta & { id: IdServicio })[] = [
     id: "talk",
     what: "SESIÓN · 30 MIN",
     name: "Platiquemos",
-    price: "$49",
+    price: "$89",
     items: [{ t: "Un consejo de vida." }, { t: "Desahogarte o pensar en voz alta." }, { t: "Es acompañamiento y no sustituye terapia." }],
   },
 ];
