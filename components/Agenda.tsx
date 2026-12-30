@@ -292,7 +292,10 @@ function Calendario({
       cal("on", {
         action: "bookingSuccessfulV2",
         callback: (e) => {
-          const d = (e as CustomEvent<{ data?: { startTime?: string; videoCallUrl?: string } }>).detail?.data;
+          const d = (e as CustomEvent<{ data?: { startTime?: string; videoCallUrl?: string; paymentRequired?: boolean } }>).detail?.data;
+          // Sesiones de pago: Cal.com crea la reserva y luego muestra su pantalla de pago dentro del
+          // calendario. No la tapamos con «¡Listo!»: la persona tiene que ver y completar el pago.
+          if (d?.paymentRequired) return;
           cb.current({ inicio: d?.startTime, meet: d?.videoCallUrl });
         },
       });
